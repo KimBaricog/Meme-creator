@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Meme Editor</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        background-color: #222;
+        color: #fff;
+      }
+
+      main {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+        width: 100%;
+        max-width: 800px;
+      }
+
+      .image {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 20px;
+      }
+
+      .image img {
+        width: 100%;
+        max-width: 600px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        display: block;
+      }
+
+      #output {
+        position: absolute;
+        top: 20%;
+        left: 50%;
+        transform: translate(-50%, 0);
+        color: white;
+        font-size: 2rem;
+        font-weight: bold;
+        text-align: center;
+        text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000,
+          2px 2px 0 #000;
+        white-space: pre-wrap;
+        word-break: break-word;
+        cursor: move;
+        max-width: 90%;
+      }
+
+      .inputs {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        margin-top: 10px;
+      }
+
+      .inputs input {
+        width: 80%;
+        max-width: 500px;
+        font-size: 1.5rem;
+        padding: 15px 20px;
+        border-radius: 8px;
+        border: none;
+        outline: none;
+      }
+
+      button {
+        margin-top: 15px;
+        padding: 12px 25px;
+        font-size: 1rem;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        background-color: #0fdf2b;
+        color: #000;
+        cursor: pointer;
+      }
+
+      @media (max-width: 576px) {
+        #output {
+          font-size: 1.2rem;
+        }
+        .inputs input {
+          font-size: 1rem;
+          padding: 10px 15px;
+        }
+        .image img {
+          max-width: 300px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="image" id="memeContainer">
+        <img id="memeImage" src="static/templates/meme1.png" alt="Meme" />
+        <div id="output" contenteditable="false">Your text here</div>
+      </div>
+
+      <div class="inputs">
+        <input id="input" type="text" placeholder="Type your meme..." />
+      </div>
+
+      <button onclick="download()">Download Meme</button>
+    </main>
+
+    <script>
+      const Input = document.getElementById("input");
+      const Output = document.getElementById("output");
+      const image = document.getElementById("memeImage");
+
+      Input.addEventListener("input", () => {
+        Output.textContent = `"${Input.value}"` || "Your text here";
+      });
+
+      let isDragging = false;
+      let offsetX = 0,
+        offsetY = 0;
+
+      Output.addEventListener("mousedown", (e) => {
+        isDragging = true;
+        offsetX = e.clientX - Output.offsetLeft;
+        offsetY = e.clientY - Output.offsetTop;
+        Output.style.cursor = "grabbing";
+      });
+
+      document.addEventListener("mousemove", (e) => {
+        if (isDragging) {
+          Output.style.left = `${e.clientX - offsetX}px`;
+          Output.style.top = `${e.clientY - offsetY}px`;
+        }
+      });
+
+      document.addEventListener("mouseup", () => {
+        isDragging = false;
+        Output.style.cursor = "move";
+      });
+
+      // Download function
+      function download() {
+        const canvas = document.createElement("canvas");
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const ctx = canvas.getContext("2d");
+
+        // Draw meme image
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+        // Draw text
+        const scaleX = canvas.width / image.width;
+        const scaleY = canvas.height / image.height;
+        const rect = Output.getBoundingClientRect();
+        const imageRect = image.getBoundingClientRect();
+        const x = (rect.left - imageRect.left + rect.width / 2) * scaleX;
+        const y = (rect.top - imageRect.top + rect.height / 2) * scaleY;
+
+        ctx.font = `${
+          parseInt(window.getComputedStyle(Output).fontSize) * scaleY
+        }px Impact`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "white";
+        ctx.strokeStyle = "black";
+        ctx.lineWidth = 4;
+
+        const lines = Output.textContent.split("\n");
+        let lineHeight =
+          parseInt(window.getComputedStyle(Output).fontSize) * scaleY + 5;
+
+        lines.forEach((line, i) => {
+          ctx.strokeText(line, x, y + i * lineHeight);
+          ctx.fillText(line, x, y + i * lineHeight);
+        });
+
+        // Trigger download
+        const link = document.createElement("a");
+        link.download = "meme.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      }
+    </script>
+  </body>
+</html>

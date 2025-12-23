@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Take a Photo</title>
+    <style>
+      body {
+        margin: 0px;
+        background-color: rgb(255, 255, 255);
+        font-family: Arial, sans-serif;
+      }
+      main {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+      }
+      video,
+      canvas {
+        border: solid rgb(9, 8, 8);
+        width: 300px;
+        border-radius: 10px;
+      }
+      canvas {
+        display: none;
+      }
+      #start {
+        background-color: green;
+      }
+      #capture {
+        background-color: red;
+        display: flex;
+      }
+      button {
+        border: none;
+        border-radius: 10px;
+        color: white;
+        padding: 10px 20px;
+        margin-bottom: 10px;
+        background-color: blue;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        background-color: rgba(0, 0, 255, 0);
+        height: 10vh;
+      }
+      header a {
+        color: rgb(2, 2, 2);
+        background-color: white;
+        font-weight: bold;
+        padding: 10px 20px;
+        border-radius: 10px;
+      }
+
+      .image {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 20px;
+      }
+      #output {
+        position: absolute;
+        top: 20%;
+        left: 50%;
+        transform: translate(-50%, 0);
+        color: white;
+        font-size: 2rem;
+        font-weight: bold;
+        text-align: center;
+        text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000,
+          2px 2px 0 #000;
+        white-space: pre-wrap;
+        word-break: break-word;
+        cursor: move;
+        max-width: 90%;
+      }
+
+      #inputContainer {
+        width: 100%;
+        display: none;
+        justify-content: center;
+        margin-top: 10px;
+      }
+
+      #inputContainer input {
+        width: 80%;
+        max-width: 500px;
+        font-size: 1.5rem;
+        padding: 15px 20px;
+        border-radius: 8px;
+        border: solid black;
+        outline: none;
+      }
+      #btn {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="index.html">⬅️Go back</a>
+    </header>
+    <main id="main">
+      <h2>Camera</h2>
+
+      <div class="image" id="memeContainer">
+        <canvas id="memeImage"></canvas>
+        <video id="video" autoplay></video><br /><br />
+      </div>
+
+      <button id="start">Open Camera</button>
+      <button id="capture">Take Photo</button><br /><br />
+      <div id="output" contenteditable="false">Your text here</div>
+
+      <div id="inputContainer">
+        <input id="input" type="text" placeholder="Type your meme..." />
+      </div>
+
+      <button id="btn" onclick="download()">Download meme</button>
+    </main>
+
+    <script src="static/script/camera.js" defer></script>
+  </body>
+</html>
